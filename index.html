@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>生日快乐</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            overflow:hidden;
+            font-family:"微软雅黑";
+            height:100vh;
+            background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fad0c4);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            color:white;
+        }
+
+        /* 星空背景 */
+        .stars{
+            position:fixed;
+            width:100%;
+            height:100%;
+            overflow:hidden;
+            z-index:0;
+        }
+
+        .star{
+            position:absolute;
+            width:2px;
+            height:2px;
+            background:white;
+            border-radius:50%;
+            animation:twinkle 2s infinite;
+        }
+
+        @keyframes twinkle{
+            0%{opacity:0.2;}
+            50%{opacity:1;}
+            100%{opacity:0.2;}
+        }
+
+        /* 主容器 */
+        .container{
+            position:relative;
+            z-index:2;
+            text-align:center;
+            padding:20px;
+        }
+
+        h1{
+            font-size:60px;
+            margin-bottom:20px;
+            text-shadow:0 0 20px rgba(255,255,255,0.8);
+        }
+
+        .typing{
+            font-size:28px;
+            min-height:50px;
+            margin:20px 0;
+            color:#fff;
+        }
+
+        .name{
+            color:yellow;
+            font-size:70px;
+            font-weight:bold;
+            margin-bottom:20px;
+        }
+
+        /* 蛋糕 */
+        .cake{
+            position:relative;
+            width:180px;
+            height:180px;
+            margin:30px auto;
+        }
+
+        .layer{
+            position:absolute;
+            border-radius:15px;
+            left:50%;
+            transform:translateX(-50%);
+        }
+
+        .layer1{
+            width:180px;
+            height:60px;
+            background:#ff6b81;
+            bottom:0;
+        }
+
+        .layer2{
+            width:140px;
+            height:50px;
+            background:#ff8fab;
+            bottom:60px;
+        }
+
+        .layer3{
+            width:100px;
+            height:40px;
+            background:#ffc2d1;
+            bottom:110px;
+        }
+
+        .candle{
+            position:absolute;
+            width:10px;
+            height:40px;
+            background:white;
+            left:50%;
+            top:10px;
+            transform:translateX(-50%);
+        }
+
+        .flame{
+            position:absolute;
+            width:15px;
+            height:15px;
+            background:gold;
+            border-radius:50%;
+            top:-10px;
+            left:50%;
+            transform:translateX(-50%);
+            animation:flicker 1s infinite;
+        }
+
+        @keyframes flicker{
+            0%{transform:translateX(-50%) scale(1);}
+            50%{transform:translateX(-50%) scale(1.2);}
+            100%{transform:translateX(-50%) scale(1);}
+        }
+
+        /* 爱心 */
+        .heart{
+            position:absolute;
+            color:red;
+            font-size:20px;
+            animation:fall linear infinite;
+        }
+
+        @keyframes fall{
+            from{
+                transform:translateY(-10vh);
+            }
+            to{
+                transform:translateY(110vh);
+            }
+        }
+
+        /* 气球 */
+        .balloon{
+            position:absolute;
+            width:40px;
+            height:50px;
+            background:red;
+            border-radius:50%;
+            animation:floatUp linear infinite;
+        }
+
+        .balloon::after{
+            content:'';
+            position:absolute;
+            width:2px;
+            height:40px;
+            background:white;
+            left:50%;
+            top:50px;
+        }
+
+        @keyframes floatUp{
+            from{
+                transform:translateY(100vh);
+            }
+            to{
+                transform:translateY(-120vh);
+            }
+        }
+
+        /* 倒计时 */
+        .countdown{
+            margin-top:20px;
+            font-size:24px;
+        }
+
+        /* 烟花canvas */
+        canvas{
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:1;
+            pointer-events:none;
+        }
+
+        /* 手机适配 */
+        @media(max-width:768px){
+
+            h1{
+                font-size:40px;
+            }
+
+            .name{
+                font-size:45px;
+            }
+
+            .typing{
+                font-size:22px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- 星空 -->
+<div class="stars" id="stars"></div>
+
+<!-- 烟花 -->
+<canvas id="fireworks"></canvas>
+
+<!-- 主体 -->
+<div class="container">
+
+    <h1>🎂 Happy Birthday 🎂</h1>
+
+    <!-- 朋友名字 -->
+    <div class="name" id="friendName">
+        琪琪
+    </div>
+
+    <!-- 打字机祝福 -->
+    <div class="typing" id="typing"></div>
+
+    <!-- 蛋糕 -->
+    <div class="cake">
+        <div class="layer layer1"></div>
+        <div class="layer layer2"></div>
+        <div class="layer layer3"></div>
+
+        <div class="candle">
+            <div class="flame"></div>
+        </div>
+    </div>
+
+    <!-- 倒计时 -->
+    <div class="countdown" id="countdown"></div>
+
+    <!-- 落款 -->
+    <div style="margin-top:20px;font-size:22px;">
+        —— 永远支持你的：小高
+    </div>
+
+</div>
+
+<!-- 背景音乐 -->
+<audio autoplay loop>
+    <source src="https://www.w3school.com.cn/i/song.mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+    // ==========================
+    // 可修改区域（小白直接改这里）
+    // ==========================
+
+    const friendName = "杜雨轩";
+
+    const blessingText =
+        "愿你每天开心快乐，永远被爱包围，所有愿望都能实现，生日快乐！";
+
+    const yourName = "高富帅";
+
+    // ==========================
+
+    document.getElementById("friendName").innerText = friendName;
+
+    // 打字机效果
+    let i = 0;
+
+    function typing(){
+        if(i < blessingText.length){
+            document.getElementById("typing").innerHTML += blessingText.charAt(i);
+            i++;
+            setTimeout(typing,120);
+        }
+    }
+
+    typing();
+
+    // 倒计时
+    function updateCountdown(){
+
+        const now = new Date();
+
+        const birthday = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate() + 1
+        );
+
+        const diff = birthday - now;
+
+        const hours = Math.floor(diff / 1000 / 60 / 60);
+        const minutes = Math.floor(diff / 1000 / 60 % 60);
+        const seconds = Math.floor(diff / 1000 % 60);
+
+        document.getElementById("countdown").innerHTML =
+            `距离下一份惊喜还有：${hours}小时 ${minutes}分钟 ${seconds}秒`;
+    }
+
+    setInterval(updateCountdown,1000);
+
+    // 生日弹窗
+    setTimeout(()=>{
+        alert("🎉 生日快乐！愿你永远开心幸福！");
+    },1500);
+
+    // 爱心生成
+    function createHeart(){
+
+        const heart = document.createElement("div");
+
+        heart.classList.add("heart");
+
+        heart.innerHTML = "❤";
+
+        heart.style.left = Math.random()*100 + "vw";
+
+        heart.style.animationDuration =
+            (Math.random()*3 + 3) + "s";
+
+        heart.style.fontSize =
+            (Math.random()*20 + 15) + "px";
+
+        document.body.appendChild(heart);
+
+        setTimeout(()=>{
+            heart.remove();
+        },6000);
+    }
+
+    setInterval(createHeart,300);
+
+    // 气球生成
+    function createBalloon(){
+
+        const balloon = document.createElement("div");
+
+        balloon.classList.add("balloon");
+
+        balloon.style.left = Math.random()*100 + "vw";
+
+        balloon.style.background =
+            `hsl(${Math.random()*360},70%,60%)`;
+
+        balloon.style.animationDuration =
+            (Math.random()*5 + 5) + "s";
+
+        document.body.appendChild(balloon);
+
+        setTimeout(()=>{
+            balloon.remove();
+        },10000);
+    }
+
+    setInterval(createBalloon,1200);
+
+    // 星空背景
+    const stars = document.getElementById("stars");
+
+    for(let i=0;i<120;i++){
+
+        let star = document.createElement("div");
+
+        star.classList.add("star");
+
+        star.style.left = Math.random()*100 + "%";
+
+        star.style.top = Math.random()*100 + "%";
+
+        star.style.animationDuration =
+            (Math.random()*3 + 1) + "s";
+
+        stars.appendChild(star);
+    }
+
+    // 烟花特效
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+
+    function createFirework(){
+
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height / 2;
+
+        for(let i=0;i<100;i++){
+
+            particles.push({
+                x:x,
+                y:y,
+                radius:2,
+                color:`hsl(${Math.random()*360},100%,50%)`,
+                speedX:(Math.random()-0.5)*6,
+                speedY:(Math.random()-0.5)*6,
+                alpha:1
+            });
+        }
+    }
+
+    function animateFireworks(){
+
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        particles.forEach((p,index)=>{
+
+            p.x += p.speedX;
+            p.y += p.speedY;
+            p.alpha -= 0.01;
+
+            ctx.beginPath();
+            ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+
+            ctx.fillStyle =
+                p.color.replace("hsl","hsla")
+                    .replace(")",`,`+p.alpha+`)`);
+
+            ctx.fill();
+
+            if(p.alpha <= 0){
+                particles.splice(index,1);
+            }
+        });
+
+        requestAnimationFrame(animateFireworks);
+    }
+
+    setInterval(createFirework,2000);
+
+    animateFireworks();
+
+</script>
+
+</body>
+</html>
